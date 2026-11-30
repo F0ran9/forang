@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Autumn-27/artex/notify"
 )
@@ -468,7 +469,16 @@ func (d *DB) SetFindingReportVersionByNodeID(ctx context.Context, nodeID int64, 
 		if err := LockFindingEvidenceTx(tx, id, version); err != nil {
 			return err
 		}
-		res, err := tx.Exec(`UPDATE findings SET report=$2,report_evidence_version=COALESCE($3::bigint,CASE WHEN evidence_version=0 THEN 0 ELSE -1 END) WHERE id=$1`, id, report, version)
+		setSev := ""
+		if sev := extractSeverityFromReport(report); sev != "" {
+			setSev = sev
+		}
+		var res sql.Result
+		if setSev != "" {
+			res, err = tx.Exec(`UPDATE findings SET report=$2,report_evidence_version=COALESCE($3::bigint,CASE WHEN evidence_version=0 THEN 0 ELSE -1 END),severity=$4 WHERE id=$1`, id, report, version, setSev)
+		} else {
+			res, err = tx.Exec(`UPDATE findings SET report=$2,report_evidence_version=COALESCE($3::bigint,CASE WHEN evidence_version=0 THEN 0 ELSE -1 END) WHERE id=$1`, id, report, version)
+		}
 		if err != nil {
 			return err
 		}
@@ -476,4 +486,55 @@ func (d *DB) SetFindingReportVersionByNodeID(ctx context.Context, nodeID int64, 
 		return err
 	})
 	return
+}
+
+// extractSeverityFromReport 从报告正文中提取 reporter 声明的严重级别。
+// 背景（2026-11-30）：任务发现页/列表/复测读 findings.severity 字段，详细报告页
+// 读 report 正文——reporter 在正文里自报级别（"严重等级：高危（high）"），但该值
+// 从未回写 severity 字段，造成"任务发现高危、复测/其他模块中危"的系统性不一致。
+// 找不到时返回空串（调用方保持原值）。
+func extractSeverityFromReport(report string) string {
+	idx := strings.Index(report, "严重等级")
+	if idx < 0 {
+		return ""
+	}
+	rest := report[idx+len("严重等级"):]
+	for _, w := range []string{"判断", "评定", "评估", "定级"} {
+		rest = strings.TrimPrefix(rest, w)
+	}
+	for len(rest) > 0 {
+		r, size := utf8.DecodeRuneInString(rest)
+		if strings.ContainsRune(":：*｜| \n\t", r) {
+			rest = rest[size:]
+			continue
+		}
+		break
+	}
+	lower := strings.ToLower(rest)
+	for _, kw := range []struct{ word, sev string }{
+		{"critical", "critical"}, {"危急", "critical"}, {"严重", "critical"},
+		{"high", "high"}, {"高危", "high"},
+		{"medium", "medium"}, {"中危", "medium"}, {"中等", "medium"},
+		{"low", "low"}, {"低危", "low"},
+	} {
+		if strings.HasPrefix(lower, kw.word) || strings.HasPrefix(rest, kw.word) {
+			return kw.sev
+		}
+	}
+	window := rest
+	if len(window) > 60 {
+		window = window[:60]
+	}
+	lw := strings.ToLower(window)
+	for _, kw := range []struct{ word, sev string }{
+		{"critical", "critical"}, {"危急", "critical"},
+		{"高危", "high"},
+		{"中危", "medium"}, {"medium", "medium"},
+		{"低危", "low"}, {"低", "low"},
+	} {
+		if strings.Contains(lw, kw.word) {
+			return kw.sev
+		}
+	}
+	return ""
 }
