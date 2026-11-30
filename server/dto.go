@@ -39,7 +39,7 @@ type TaskDTO struct {
 	PinnedAt           string             `json:"pinned_at,omitempty"`
 	Description        string             `json:"description"`
 	Goal               string             `json:"goal"`
-	Status             string             `json:"status"` // created | running | paused | done | failed
+	Status             string             `json:"status"`               // created | running | paused | done | failed
 	AuditMode          bool               `json:"audit_mode,omitempty"` // 源码审计任务（静态审计，工具面按任务收口）
 	CreatedAt          string             `json:"created_at"`
 	CreatedUnix        int64              `json:"created_unix"`       // created_at as unix seconds (for run-duration calc)

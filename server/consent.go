@@ -56,10 +56,10 @@ func split2(s, sep string) [2]string {
 func (s *Server) authConsentGet(w http.ResponseWriter, r *http.Request) {
 	user, at, ok := s.consentAccepted()
 	writeJSON(w, 200, map[string]any{
-		"shape":    consentShape,
-		"hash":     consentHash(),
-		"text":     consentTextZh,
-		"accepted": ok,
+		"shape":       consentShape,
+		"hash":        consentHash(),
+		"text":        consentTextZh,
+		"accepted":    ok,
 		"accepted_by": user,
 		"accepted_at": at,
 	})
@@ -68,7 +68,9 @@ func (s *Server) authConsentGet(w http.ResponseWriter, r *http.Request) {
 // POST /api/auth/consent — 记录确认（不需要 JWT：登录前的动作；能打到本机即视为
 // 部署者本人/受信内网，与哨兵一致——承诺的价值在留痕，不在拦截）。
 func (s *Server) authConsentPost(w http.ResponseWriter, r *http.Request) {
-	var body struct{ Acknowledged bool `json:"acknowledged"` }
+	var body struct {
+		Acknowledged bool `json:"acknowledged"`
+	}
 	if err := decode(r, &body); err != nil || !body.Acknowledged {
 		writeErr(w, 400, "需要 acknowledged=true")
 		return

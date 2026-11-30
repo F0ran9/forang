@@ -27,7 +27,7 @@ type C2ShellSession struct {
 }
 
 var (
-	shellSessions   sync.Map // sessionID → *C2ShellSession
+	shellSessions sync.Map // sessionID → *C2ShellSession
 )
 
 // GET /api/tools/c2/shell/ws?session_id=xxx&token=xxx — WebSocket Shell。

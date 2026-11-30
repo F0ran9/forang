@@ -248,7 +248,8 @@ func (s *Server) netExitsSet(w http.ResponseWriter, r *http.Request) {
 }
 
 // netExitCheck 连通自检：POST {exit_name, probe_host, probe_port}
-//   direct → 本机直连 TCP 探测；socks5/http → 经代理 TCP（socks5）或 HTTP GET（http）。
+//
+//	direct → 本机直连 TCP 探测；socks5/http → 经代理 TCP（socks5）或 HTTP GET（http）。
 func (s *Server) netExitCheck(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		ExitName  string `json:"exit_name"`

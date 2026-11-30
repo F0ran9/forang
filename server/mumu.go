@@ -129,7 +129,6 @@ func (s *Server) mumuAdbConnect() map[string]any {
 	}
 }
 
-
 // GET /api/tools/mumu/config — agent 地址/token（脱敏）+ 启动路径。
 func (s *Server) mumuConfigGet(w http.ResponseWriter, r *http.Request) {
 	u, t := s.mumuConfig()
@@ -144,8 +143,8 @@ func (s *Server) mumuConfigGet(w http.ResponseWriter, r *http.Request) {
 // POST /api/tools/mumu/config — 保存启动路径（及可选 agent 地址/token）。
 func (s *Server) mumuConfigSet(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		AgentURL string `json:"agent_url"`
-		Token    string `json:"token"`
+		AgentURL   string `json:"agent_url"`
+		Token      string `json:"token"`
 		LaunchPath string `json:"launch_path"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil {

@@ -698,7 +698,7 @@ func (s *Server) c2xFilesUpload(w http.ResponseWriter, r *http.Request) {
 		if end > len(data) {
 			end = len(data)
 		}
-		arg := map[string]any{"path": full, "data": base64.StdEncoding.EncodeToString(data[i*chunk:end])}
+		arg := map[string]any{"path": full, "data": base64.StdEncoding.EncodeToString(data[i*chunk : end])}
 		if _, err := c2Client().EnqueueTask(r.Context(), agent, "upload", arg); err != nil {
 			writeErr(w, 502, fmt.Sprintf("chunk %d 失败: %v", i, err))
 			return
@@ -899,10 +899,10 @@ func (s *Server) c2xProcList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type proc struct {
-		PID   string `json:"pid"`
-		Name  string `json:"name"`
-		Mem   string `json:"mem"`
-		Cmd   string `json:"cmd,omitempty"`
+		PID  string `json:"pid"`
+		Name string `json:"name"`
+		Mem  string `json:"mem"`
+		Cmd  string `json:"cmd,omitempty"`
 	}
 	procs := []proc{}
 	for _, ln := range strings.Split(out, "\n") {
@@ -931,7 +931,12 @@ func (s *Server) c2xProcList(w http.ResponseWriter, r *http.Request) {
 
 var procCSVRe = regexp.MustCompile(`^"([^"]+)","(\d+)","[^"]*","\d+","([^"]*)"$`)
 
-func c2xMin(a, b int) int { if a < b { return a }; return b }
+func c2xMin(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
 
 // c2xProcKill 进程终止。
 func (s *Server) c2xProcKill(w http.ResponseWriter, r *http.Request) {

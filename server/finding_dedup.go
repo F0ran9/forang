@@ -99,9 +99,9 @@ func (s *Server) findingDuplicates(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		out = append(out, map[string]any{
-			"key":      k,
-			"count":    len(g),
-			"members":  members,
+			"key":        k,
+			"count":      len(g),
+			"members":    members,
 			"member_ids": ids,
 			// 主条目建议：最严重里最早的（合并目标是它）
 			"suggested_primary": g[0].ID,

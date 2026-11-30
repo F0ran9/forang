@@ -14,12 +14,12 @@ package server
 import (
 	"archive/zip"
 
-	"github.com/Autumn-27/artex/db"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/Autumn-27/artex/db"
 	"io"
 	"log"
 	"net/http"
@@ -27,13 +27,12 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-
 )
 
 const (
-	caMaxUploadBytes  = 2 << 30    // 2 GiB：上传 zip 上限（大仓库源码包）
-	caMaxExtractBytes = 6 << 30    // 6 GiB：解压后总量上限（zip bomb 兜底）
-	caMaxExtractFiles = 300000     // 解压文件条数上限
+	caMaxUploadBytes  = 2 << 30 // 2 GiB：上传 zip 上限（大仓库源码包）
+	caMaxExtractBytes = 6 << 30 // 6 GiB：解压后总量上限（zip bomb 兜底）
+	caMaxExtractFiles = 300000  // 解压文件条数上限
 	caUploadDir       = "code_uploads"
 )
 
@@ -161,7 +160,7 @@ type caUploadDTO struct {
 	TotalBytes int64    `json:"total_bytes"`
 	Entries    []string `json:"entries,omitempty"`
 	CreatedAt  string   `json:"created_at"`
-	TaskID     *int64   `json:"task_id,omitempty"` // 已消费时指向审计任务
+	TaskID     *int64   `json:"task_id,omitempty"`     // 已消费时指向审计任务
 	TaskStatus string   `json:"task_status,omitempty"` // 该任务当前状态（done/running/…）
 }
 

@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"path"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -164,12 +164,12 @@ func (s *Server) c2xLibList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type libFile struct {
-		Dir     string `json:"dir"`
-		Name    string `json:"name"`
-		Path    string `json:"path"`
-		Size    int64  `json:"size"`
-		IsText  bool   `json:"is_text"`
-		IsNote  bool   `json:"is_note"`
+		Dir    string `json:"dir"`
+		Name   string `json:"name"`
+		Path   string `json:"path"`
+		Size   int64  `json:"size"`
+		IsText bool   `json:"is_text"`
+		IsNote bool   `json:"is_note"`
 	}
 	files := []libFile{}
 	for _, e := range entries {

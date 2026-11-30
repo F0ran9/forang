@@ -14,7 +14,6 @@ import (
 	"unicode/utf16"
 )
 
-
 // psOneLiner 把 PowerShell 脚本包成 -EncodedCommand（base64 UTF-16LE）。
 // 直接 -Command "..." 传 cmd /C 时 $var 会被 PS 命令行层展开吃掉（实测），
 // 编码传输彻底规避引号/变量转义问题。

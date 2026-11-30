@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/survey"
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/survey"
 	"github.com/Autumn-27/artex/traffic"
 	"github.com/Autumn-27/norma/skill"
 	actool "github.com/Autumn-27/norma/tool"
@@ -347,10 +347,10 @@ func contains(ss []string, v string) bool {
 func buildDomainReg(as *db.AssetStore, workDir string, svc *survey.Service) map[string]actool.CoreTool {
 	serverTS := agent.NewToolSet(nil, "")
 	serverTS.SetAssetStore(as, as.Companies())
-serverTS.SetPocStore(as.Pocs())
+	serverTS.SetPocStore(as.Pocs())
 	serverTS.SetApiModels(as.ApiModels())
-	serverTS.SetDroidDir(workDir) // droid 文件工具（截图/pull/push/install）在对话/自定义 agent 里同样可用
-	serverTS.SetSurveyService(svc)  // 资产测绘工具对对话/自定义 agent 可用
+	serverTS.SetDroidDir(workDir)  // droid 文件工具（截图/pull/push/install）在对话/自定义 agent 里同样可用
+	serverTS.SetSurveyService(svc) // 资产测绘工具对对话/自定义 agent 可用
 	reg := make(map[string]actool.CoreTool)
 	for _, t := range serverTS.AllDomainTools() {
 		reg[t.Name()] = t

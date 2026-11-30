@@ -20,15 +20,15 @@ func (s *AssetStore) Carriers() *CarrierStore { return &CarrierStore{db: s.db} }
 
 // CarrierTarget is one test target (site / mini-program / app package).
 type CarrierTarget struct {
-	ID         int64          `json:"id"`
-	Carrier    string         `json:"carrier"`
-	Name       string         `json:"name"`
-	Identifier string         `json:"identifier"`
-	Version    string         `json:"version"`
-	Notes      string         `json:"notes"`
+	ID         int64           `json:"id"`
+	Carrier    string          `json:"carrier"`
+	Name       string          `json:"name"`
+	Identifier string          `json:"identifier"`
+	Version    string          `json:"version"`
+	Notes      string          `json:"notes"`
 	Summary    json.RawMessage `json:"summary"`
-	CreatedAt  time.Time      `json:"created_at"`
-	UpdatedAt  time.Time      `json:"updated_at"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
 }
 
 // CarrierArtifact is one uploaded+parsed artifact.
@@ -301,8 +301,6 @@ func (s *CarrierStore) ListAllEndpoints(carrier string, limit int) ([]CarrierEnd
 	}
 	return out, rows.Err()
 }
-
-
 
 // RecomputeTargetSummary rebuilds summary JSONB from all parsed artifacts.
 func (s *CarrierStore) RecomputeSummary(ctx context.Context, targetID int64) error {

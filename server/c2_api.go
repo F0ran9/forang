@@ -9,14 +9,14 @@ package server
 // 与 agent 工具 c2_beacons/c2_exec 同一内核。
 
 import (
-	"time"
-	"path/filepath"
-	"os"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/Autumn-27/artex/c2client"
 )

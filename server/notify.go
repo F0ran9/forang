@@ -74,6 +74,7 @@ func (s *Server) notifyTest(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
+
 // sendFindingNotify 高危发现推送（markdown 摘要）。
 func (s *Server) sendFindingNotify(f *db.DBFinding, severity string, score float64) {
 	defer func() {
@@ -92,7 +93,6 @@ func (s *Server) sendFindingNotify(f *db.DBFinding, severity string, score float
 		log.Printf("[notify] finding %d 推送失败: %v", f.ID, err)
 	}
 }
-
 
 func (s *Server) sendAll(title, body string) error {
 	cfg := s.loadNotifyConfig()

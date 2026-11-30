@@ -170,12 +170,12 @@ func (s *Server) c2QueueStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	defer rows.Close()
 	type item struct {
-		ID     int64  `json:"id"`
-		Cmd    string `json:"cmd"`
-		Priority string `json:"priority"`
-		Status string `json:"status"`
-		Output string `json:"output"`
-		Error  string `json:"error"`
+		ID        int64  `json:"id"`
+		Cmd       string `json:"cmd"`
+		Priority  string `json:"priority"`
+		Status    string `json:"status"`
+		Output    string `json:"output"`
+		Error     string `json:"error"`
 		CreatedAt string `json:"created_at"`
 	}
 	out := []item{}
@@ -430,7 +430,10 @@ func (s *Server) ensureC2AuditHash() {
 		rows, err := s.m.PG().Query(`SELECT id, session_id, COALESCE(hostname,''), action, COALESCE(detail,'') FROM c2_audit WHERE entry_hash='' ORDER BY id`)
 		if err == nil {
 			prevHash := ""
-			type row struct{ id int64; sid, host, action, detail string }
+			type row struct {
+				id                        int64
+				sid, host, action, detail string
+			}
 			var all []row
 			for rows.Next() {
 				var r row
@@ -477,8 +480,8 @@ func (s *Server) c2AuditVerify(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type result struct {
-		ID      int64  `json:"id"`
-		Status  string `json:"status"` // ok / tampered
+		ID     int64  `json:"id"`
+		Status string `json:"status"` // ok / tampered
 	}
 	results := []result{}
 	expectedPrev := ""
@@ -500,11 +503,11 @@ func (s *Server) c2AuditVerify(w http.ResponseWriter, r *http.Request) {
 		expectedPrev = entryHash
 	}
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"total":     len(results),
-		"tampered":  tampered,
-		"verified":  tampered == 0,
-		"details":   results[:20],
-		"message":   map[bool]string{true: "✓ 审计日志完整，无篡改", false: fmt.Sprintf("⚠ 发现 %d 条被篡改", tampered)}[tampered == 0],
+		"total":    len(results),
+		"tampered": tampered,
+		"verified": tampered == 0,
+		"details":  results[:20],
+		"message":  map[bool]string{true: "✓ 审计日志完整，无篡改", false: fmt.Sprintf("⚠ 发现 %d 条被篡改", tampered)}[tampered == 0],
 	}})
 }
 

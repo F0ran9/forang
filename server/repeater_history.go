@@ -12,13 +12,13 @@ import (
 )
 
 type repHistoryBody struct {
-	Title         string `json:"title"`
-	Raw           string `json:"raw"`
-	FollowRedir   *bool  `json:"follow_redirect"`
-	ForceHTTPS    *bool  `json:"force_https"`
-	MaxBodyKB     *int   `json:"max_body_kb"`
-	TimeoutSec    *int   `json:"timeout_sec"`
-	Starred       *bool  `json:"starred"`
+	Title       string `json:"title"`
+	Raw         string `json:"raw"`
+	FollowRedir *bool  `json:"follow_redirect"`
+	ForceHTTPS  *bool  `json:"force_https"`
+	MaxBodyKB   *int   `json:"max_body_kb"`
+	TimeoutSec  *int   `json:"timeout_sec"`
+	Starred     *bool  `json:"starred"`
 }
 
 // GET /api/tools/repeater/history?q=&starred=1&limit=50 — 列表（q 匹配 title/raw）。

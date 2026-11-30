@@ -52,46 +52,46 @@ type VulnReview struct {
 
 // Vuln 一条漏洞记录。
 type Vuln struct {
-	ID         int64          `json:"id"`
-	Label      string         `json:"label"`
-	Number     int            `json:"number"`
-	TaskID     int64          `json:"task_id"`
-	Source     string         `json:"source"`
-	Title      string         `json:"title"`
-	Severity   string         `json:"severity"`
-	Cvss       float64        `json:"cvss"`
-	CvssVector string         `json:"cvss_vector"`
-	Status     string         `json:"status"`
-	Target     string         `json:"target"`
-	Category   string         `json:"category"`
-	Platform   string         `json:"platform"`
-	AppPackage string         `json:"app_package,omitempty"`
-	AppVersion string         `json:"app_version,omitempty"`
-	Description string        `json:"description"`
-	Packet     string         `json:"packet"`
-	Repro      string         `json:"repro,omitempty"`
-	Remediation string        `json:"remediation,omitempty"`
-	Refs       []string       `json:"refs,omitempty"`
-	Evidence   []VulnEvidence `json:"evidence,omitempty"`
-	Notes      []VulnNote     `json:"notes,omitempty"`
-	Review     *VulnReview   `json:"review,omitempty"`
-	CreatedAt  time.Time      `json:"created_at"`
-	UpdatedAt  time.Time      `json:"updated_at"`
+	ID          int64          `json:"id"`
+	Label       string         `json:"label"`
+	Number      int            `json:"number"`
+	TaskID      int64          `json:"task_id"`
+	Source      string         `json:"source"`
+	Title       string         `json:"title"`
+	Severity    string         `json:"severity"`
+	Cvss        float64        `json:"cvss"`
+	CvssVector  string         `json:"cvss_vector"`
+	Status      string         `json:"status"`
+	Target      string         `json:"target"`
+	Category    string         `json:"category"`
+	Platform    string         `json:"platform"`
+	AppPackage  string         `json:"app_package,omitempty"`
+	AppVersion  string         `json:"app_version,omitempty"`
+	Description string         `json:"description"`
+	Packet      string         `json:"packet"`
+	Repro       string         `json:"repro,omitempty"`
+	Remediation string         `json:"remediation,omitempty"`
+	Refs        []string       `json:"refs,omitempty"`
+	Evidence    []VulnEvidence `json:"evidence,omitempty"`
+	Notes       []VulnNote     `json:"notes,omitempty"`
+	Review      *VulnReview    `json:"review,omitempty"`
+	CreatedAt   time.Time      `json:"created_at"`
+	UpdatedAt   time.Time      `json:"updated_at"`
 }
 
 // VulnCreate 提交入参。
 type VulnCreate struct {
-	TaskID      int64
-	Source      string
-	Title, Severity string
-	Cvss        float64
-	CvssVector  string
-	Target, Category string
+	TaskID                           int64
+	Source                           string
+	Title, Severity                  string
+	Cvss                             float64
+	CvssVector                       string
+	Target, Category                 string
 	Platform, AppPackage, AppVersion string
-	Description, Packet string
-	Repro, Remediation string
-	Refs        []string
-	Evidence    []VulnEvidence
+	Description, Packet              string
+	Repro, Remediation               string
+	Refs                             []string
+	Evidence                         []VulnEvidence
 }
 
 // VulnFilters 列表过滤。

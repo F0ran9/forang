@@ -95,7 +95,7 @@ type kbTaskInfo struct {
 // kbFinding 蒸馏数据源里的一条漏洞。Target 字段承载原始请求包（packet 列）。
 type kbFinding struct {
 	Vulnclass, Summary, Severity, Target, Evidence string
-	Cvss                                         float64
+	Cvss                                           float64
 }
 
 // distillTask 收集任务知识数据 → LLM 蒸馏 → UPSERT kb_summaries + 切块索引。
@@ -392,7 +392,7 @@ func kbBow(text string) map[int]float64 {
 	}
 	m := map[int]float64{}
 	for i := 0; i+1 < len(r); i++ {
-		dim := int(crc32.ChecksumIEEE([]byte(string(r[i : i+2]))) % kbBowDim)
+		dim := int(crc32.ChecksumIEEE([]byte(string(r[i:i+2]))) % kbBowDim)
 		m[dim]++
 	}
 	var norm float64
@@ -407,8 +407,6 @@ func kbBow(text string) map[int]float64 {
 	}
 	return m
 }
-
-
 
 // indexKBSummary 总结切块入 kb_chunks（重建式：先删旧块）。
 func (s *Server) indexKBSummary(taskID int64, summaryMD string) {

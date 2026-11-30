@@ -17,15 +17,15 @@ import (
 
 // AutopilotState 自动驾驶全局状态。
 type AutopilotState struct {
-	mu sync.Mutex
-	Running   bool   `json:"running"`
-	SessionID string `json:"session_id"`
-	Goal      string `json:"goal"`
-	Round     int    `json:"round"`
-	MaxRounds int    `json:"max_rounds"`
-	CoolDown  int    `json:"cooldown_sec"`
+	mu        sync.Mutex
+	Running   bool              `json:"running"`
+	SessionID string            `json:"session_id"`
+	Goal      string            `json:"goal"`
+	Round     int               `json:"round"`
+	MaxRounds int               `json:"max_rounds"`
+	CoolDown  int               `json:"cooldown_sec"`
 	Actions   []AutopilotAction `json:"actions"`
-	StartedAt string `json:"started_at"`
+	StartedAt string            `json:"started_at"`
 	cancel    context.CancelFunc
 }
 
@@ -386,7 +386,7 @@ func (s *Server) autopilotMatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"env": truncateStr(envCheck, 300),
+		"env":             truncateStr(envCheck, 300),
 		"recommendations": recs,
 	}})
 }

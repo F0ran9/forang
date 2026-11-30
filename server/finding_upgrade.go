@@ -12,11 +12,11 @@ import (
 
 // FindingUpgrade 一条 finding 的升级字段集。
 type FindingUpgrade struct {
-	Cvss        float64        `json:"cvss"`
-	CvssVector  string         `json:"cvss_vector"`
-	Packet      string         `json:"packet"`
-	Repro       string         `json:"repro"`
-	Remediation string         `json:"remediation"`
+	Cvss        float64           `json:"cvss"`
+	CvssVector  string            `json:"cvss_vector"`
+	Packet      string            `json:"packet"`
+	Repro       string            `json:"repro"`
+	Remediation string            `json:"remediation"`
 	Review      *db.FindingReview `json:"review,omitempty"`
 }
 

@@ -5,8 +5,8 @@ package server
 
 import (
 	"context"
-	"log"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 

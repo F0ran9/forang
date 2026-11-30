@@ -66,14 +66,14 @@ func (s *Server) c2CheckNewSessions(clients []any) {
 
 // FingerPrint 指纹识别结果。
 type FingerPrint struct {
-	URL        string `json:"url"`
-	Title      string `json:"title"`
-	Server     string `json:"server"`
-	XPower     string `json:"x_powered_by"`
-	Framework  string `json:"framework"`   // ThinkPHP/Spring/Django/Express...
-	CMS        string `json:"cms"`         // WordPress/ Discuz /...
-	Language   string `json:"language"`    // PHP/Java/Python/Node...
-	Container  string `json:"container"`  // Tomcat/Nginx/Apache...
+	URL         string `json:"url"`
+	Title       string `json:"title"`
+	Server      string `json:"server"`
+	XPower      string `json:"x_powered_by"`
+	Framework   string `json:"framework"`   // ThinkPHP/Spring/Django/Express...
+	CMS         string `json:"cms"`         // WordPress/ Discuz /...
+	Language    string `json:"language"`    // PHP/Java/Python/Node...
+	Container   string `json:"container"`   // Tomcat/Nginx/Apache...
 	Fingerprint string `json:"fingerprint"` // 综合指纹描述
 }
 
@@ -126,8 +126,8 @@ func (s *Server) fingerprintAPI(w http.ResponseWriter, r *http.Request) {
 	kbHits := s.c2KBSearchCached(fp.Fingerprint)
 
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"fingerprint": fp,
-		"poc_matches": matches,
+		"fingerprint":   fp,
+		"poc_matches":   matches,
 		"kb_experience": kbHits,
 	}})
 }
@@ -155,7 +155,7 @@ func (s *Server) doFingerprint(ctx context.Context, url string) (*FingerPrint, e
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
 	host := url
-if u, err := neturl.Parse(url); err == nil && u.Host != "" {
+	if u, err := neturl.Parse(url); err == nil && u.Host != "" {
 		host = u.Hostname()
 	}
 	resp, err := ExitHTTPClient(s.MatchExit(host), 15*time.Second, true).Do(req)
@@ -216,11 +216,11 @@ func extractPattern(p string) string {
 // ═══════════════════════════════════════════════════════════════
 
 type POCMatch struct {
-	POCID   string `json:"poc_id"`
-	Name    string `json:"name"`
-	Target  string `json:"target"`
+	POCID    string `json:"poc_id"`
+	Name     string `json:"name"`
+	Target   string `json:"target"`
 	Severity string `json:"severity"`
-	Reason  string `json:"reason"`
+	Reason   string `json:"reason"`
 }
 
 // matchPOCByFingerprint 根据指纹匹配 POC 库。
@@ -333,11 +333,11 @@ func (s *Server) fingerprintAutoTest(w http.ResponseWriter, r *http.Request) {
 	s.c2AuditHashed("", "", "fingerprint_autotest", fmt.Sprintf("URL:%s FP:%s POCs:%d Task:%d", b.URL, fp.Fingerprint, len(matches), taskID))
 
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"fingerprint":  fp,
-		"poc_matches":  matches,
-		"task_id":      taskID,
-		"task_goal":    strings.Join(goalLines, "\n"),
-		"message":      fmt.Sprintf("✅ 指纹=%s，匹配 %d 个 POC，AI 渗透任务 #%d 已创建", fp.Fingerprint, len(matches), taskID),
+		"fingerprint": fp,
+		"poc_matches": matches,
+		"task_id":     taskID,
+		"task_goal":   strings.Join(goalLines, "\n"),
+		"message":     fmt.Sprintf("✅ 指纹=%s，匹配 %d 个 POC，AI 渗透任务 #%d 已创建", fp.Fingerprint, len(matches), taskID),
 	}})
 }
 

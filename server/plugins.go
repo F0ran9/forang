@@ -9,10 +9,10 @@ package server
 // 不做（如实记录）：VPS 远端宿主、Docker 镜像构建、插件自带 iframe UI。
 
 import (
-	"github.com/Autumn-27/artex/db"
 	"archive/zip"
 	"encoding/json"
 	"fmt"
+	"github.com/Autumn-27/artex/db"
 	"io"
 	"net/http"
 	"os"
@@ -21,10 +21,10 @@ import (
 )
 
 type pluginManifest struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
 	Capabilities []string `json:"capabilities"`
-	MCP         []struct {
+	MCP          []struct {
 		Name      string            `json:"name"`
 		Transport string            `json:"transport"` // stdio / http / sse
 		Command   string            `json:"command"`
@@ -36,12 +36,12 @@ type pluginManifest struct {
 }
 
 type pluginEntry struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
 	Capabilities []string `json:"capabilities"`
-	Enabled     bool     `json:"enabled"`
-	Dir         string   `json:"dir"`
+	Enabled      bool     `json:"enabled"`
+	Dir          string   `json:"dir"`
 }
 
 func (s *Server) pluginsRoot() string { return filepath.Join(s.m.dir, "plugins") }
@@ -254,7 +254,6 @@ func readPluginManifest(dir string) (*pluginManifest, error) {
 	return &m, nil
 }
 
-
 func extractZip(zr *zip.Reader, dest, prefix string) error {
 	for _, zf := range zr.File {
 		name := strings.TrimPrefix(zf.Name, prefix)
@@ -292,8 +291,8 @@ func extractZip(zr *zip.Reader, dest, prefix string) error {
 }
 
 type readerAt struct {
-	r   io.Reader
-	buf []byte
+	r    io.Reader
+	buf  []byte
 	done bool
 }
 

@@ -16,13 +16,13 @@ package server
 //   前端可视化显示链路拓扑
 
 import (
-	"strings"
 	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"time"
 )
@@ -31,22 +31,22 @@ import (
 type TunnelState struct {
 	mu sync.Mutex
 	// SOCKS5 服务端
-	SocksPort    int    `json:"socks_port"`
-	SocksPID     int    `json:"socks_pid"`
-	SocksRunning bool   `json:"socks_running"`
+	SocksPort    int  `json:"socks_port"`
+	SocksPID     int  `json:"socks_pid"`
+	SocksRunning bool `json:"socks_running"`
 	// 活跃隧道（每 beacon 一条）
 	Tunnels []TunnelEntry `json:"tunnels"`
 }
 
 // TunnelEntry 一条隧道（从某 beacon 反弹到平台）。
 type TunnelEntry struct {
-	SessionID   string `json:"session_id"`
-	Hostname    string `json:"hostname"`
-	InternalIP  string `json:"internal_ip"`
-	RemotePort  int    `json:"remote_port"`  // 目标机上 socat 监听端口
-	Status      string `json:"status"`       // connecting / active / failed
-	Chain       []string `json:"chain"`      // 链路路径（多层时 >1）
-	CreatedAt   string `json:"created_at"`
+	SessionID  string   `json:"session_id"`
+	Hostname   string   `json:"hostname"`
+	InternalIP string   `json:"internal_ip"`
+	RemotePort int      `json:"remote_port"` // 目标机上 socat 监听端口
+	Status     string   `json:"status"`      // connecting / active / failed
+	Chain      []string `json:"chain"`       // 链路路径（多层时 >1）
+	CreatedAt  string   `json:"created_at"`
 }
 
 var tunnelState = &TunnelState{SocksPort: 11080}
@@ -165,10 +165,10 @@ func (s *Server) c2TunnelDeploy(r *http.Request, sessionID, hostname, internalIP
 // POST /api/tools/c2/tunnel/start — 启动隧道。
 func (s *Server) c2TunnelStart(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		SessionID string `json:"session_id"`
-		Hostname  string `json:"hostname"`
-		InternalIP string `json:"internal_ip"`
-		SocksPort int    `json:"socks_port"` // 可选，默认 11080
+		SessionID   string   `json:"session_id"`
+		Hostname    string   `json:"hostname"`
+		InternalIP  string   `json:"internal_ip"`
+		SocksPort   int      `json:"socks_port"`   // 可选，默认 11080
 		ParentChain []string `json:"parent_chain"` // 多层：上层链路
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.SessionID == "" {
@@ -192,9 +192,9 @@ func (s *Server) c2TunnelStart(w http.ResponseWriter, r *http.Request) {
 			// SOCKS5 失败但目标端已部署——提示手动用 gost
 			writeJSON(w, 200, map[string]any{"data": map[string]any{
 				"socks_running": false,
-				"remote_port": remotePort,
-				"tunnels": tunnelState.Tunnels,
-				"message": fmt.Sprintf("目标端 socat :%d 已部署。SOCKS5 启动失败(%s)——手动运行: gost -L socks5://:%d", remotePort, err.Error(), b.SocksPort),
+				"remote_port":   remotePort,
+				"tunnels":       tunnelState.Tunnels,
+				"message":       fmt.Sprintf("目标端 socat :%d 已部署。SOCKS5 启动失败(%s)——手动运行: gost -L socks5://:%d", remotePort, err.Error(), b.SocksPort),
 			}})
 			return
 		}
@@ -205,10 +205,10 @@ func (s *Server) c2TunnelStart(w http.ResponseWriter, r *http.Request) {
 	tunnelState.mu.Lock()
 	defer tunnelState.mu.Unlock()
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"socks_port": tunnelState.SocksPort,
+		"socks_port":    tunnelState.SocksPort,
 		"socks_running": tunnelState.SocksRunning,
-		"remote_port": remotePort,
-		"tunnels": tunnelState.Tunnels,
+		"remote_port":   remotePort,
+		"tunnels":       tunnelState.Tunnels,
 		"message": fmt.Sprintf("SOCKS5 :%d 已启动，目标端 socat :%d 已部署——浏览器/代理工具连 127.0.0.1:%d 即可穿透内网",
 			tunnelState.SocksPort, remotePort, tunnelState.SocksPort),
 	}})

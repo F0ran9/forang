@@ -48,11 +48,11 @@ var dirScanMu sync.Mutex // 同时只跑一个目录扫描
 // POST /api/tools/dirscan {base_url, wordlist?, extensions?, timeout_sec?}
 func (s *Server) dirScanStart(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		BaseURL     string `json:"base_url"`
-		Wordlist    string `json:"wordlist"`
-		Extensions  string `json:"extensions"`
-		TimeoutSec  int    `json:"timeout_sec"`
-		UseDict     *bool  `json:"use_dict"` // 默认 true：联用知识库路径字典（沉淀复用）
+		BaseURL    string `json:"base_url"`
+		Wordlist   string `json:"wordlist"`
+		Extensions string `json:"extensions"`
+		TimeoutSec int    `json:"timeout_sec"`
+		UseDict    *bool  `json:"use_dict"` // 默认 true：联用知识库路径字典（沉淀复用）
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil {
 		writeErr(w, 400, "bad json: "+err.Error())

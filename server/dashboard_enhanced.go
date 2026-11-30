@@ -13,40 +13,40 @@ import (
 // EnhancedDashboard 全平台实时状态。
 type EnhancedDashboard struct {
 	// 核心指标
-	ActiveTasks   int   `json:"active_tasks"`
-	TotalFindings int   `json:"total_findings"`
-	CriticalFinds int   `json:"critical_finds"`
-	HighFinds     int   `json:"high_finds"`
+	ActiveTasks   int `json:"active_tasks"`
+	TotalFindings int `json:"total_findings"`
+	CriticalFinds int `json:"critical_finds"`
+	HighFinds     int `json:"high_finds"`
 
 	// C2 指挥台
-	C2Online      bool        `json:"c2_online"`
-	C2Sessions    int         `json:"c2_sessions"`
-	C2Autopilot   bool        `json:"c2_autopilot"`
-	C2Tunnels     int         `json:"c2_tunnels"`
+	C2Online    bool `json:"c2_online"`
+	C2Sessions  int  `json:"c2_sessions"`
+	C2Autopilot bool `json:"c2_autopilot"`
+	C2Tunnels   int  `json:"c2_tunnels"`
 
 	// Webshell
 	WebshellTargets int `json:"webshell_targets"`
 	WebshellAlive   int `json:"webshell_alive"`
 
 	// 知识库
-	KBTotal    int `json:"kb_total"`
-	KBChunks   int `json:"kb_chunks"`
-	DictTotal  int `json:"dict_total"`
+	KBTotal   int `json:"kb_total"`
+	KBChunks  int `json:"kb_chunks"`
+	DictTotal int `json:"dict_total"`
 
 	// AI/LLM
-	LLMProfiles    int    `json:"llm_profiles"`
-	LLMCallsToday   int    `json:"llm_calls_today"`
-	TokenInput      int64  `json:"token_input"`
-	TokenOutput     int64  `json:"token_output"`
-	C2AICalls       int    `json:"c2_ai_calls"`
-	C2AutoFindings  int    `json:"c2_auto_findings"`
+	LLMProfiles    int   `json:"llm_profiles"`
+	LLMCallsToday  int   `json:"llm_calls_today"`
+	TokenInput     int64 `json:"token_input"`
+	TokenOutput    int64 `json:"token_output"`
+	C2AICalls      int   `json:"c2_ai_calls"`
+	C2AutoFindings int   `json:"c2_auto_findings"`
 
 	// 资产
 	TotalAssets int `json:"total_assets"`
 
 	// 工具箱
-	RepeaterHistory  int `json:"repeater_history"`
-	ScanJobs          int `json:"scan_jobs"`
+	RepeaterHistory int `json:"repeater_history"`
+	ScanJobs        int `json:"scan_jobs"`
 
 	// 时间
 	Timestamp string `json:"timestamp"`

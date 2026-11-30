@@ -23,17 +23,17 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/agent"
-	actool "github.com/Autumn-27/norma/tool"
 	acperm "github.com/Autumn-27/norma/permission"
+	actool "github.com/Autumn-27/norma/tool"
 )
 
 const (
-	containerSettingEnabled  = "task_container.enabled"
-	containerSettingImage    = "task_container.image"
-	containerSettingNetwork  = "task_container.network" // host / bridge
-	defaultContainerImage    = "forang-agent:latest"    // 仓库 docker/forang-agent.Dockerfile（内置工具集）
-	agentDockerfileName      = "forang-agent.Dockerfile"
-	agentImageBuildTimeout   = 20 * time.Minute
+	containerSettingEnabled = "task_container.enabled"
+	containerSettingImage   = "task_container.image"
+	containerSettingNetwork = "task_container.network" // host / bridge
+	defaultContainerImage   = "forang-agent:latest"    // 仓库 docker/forang-agent.Dockerfile（内置工具集）
+	agentDockerfileName     = "forang-agent.Dockerfile"
+	agentImageBuildTimeout  = 20 * time.Minute
 )
 
 func (s *Server) containerConfig() (on bool, image, network string) {
@@ -164,7 +164,7 @@ var workRoot = "/root/Desktop/artex"
 // 会话工作目录，这里用 workRoot 下按需 cd（命令自己 cd 即可；-w 设平台根）。
 func dockerBashTool(taskID int64, image, network string) actool.CoreTool {
 	return actool.Build(actool.Spec{
-		Name: "Bash",
+		Name:        "Bash",
 		Description: "在任务专属 Kali 容器内执行命令（隔离环境；工具请先 apt install）。参数同标准 Bash。",
 		Schema: map[string]any{
 			"type": "object",
@@ -283,9 +283,9 @@ func (s *Server) containerGet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) containerSet(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Enabled  *bool   `json:"enabled"`
-		Image    *string `json:"image"`
-		Network  *string `json:"network"`
+		Enabled *bool   `json:"enabled"`
+		Image   *string `json:"image"`
+		Network *string `json:"network"`
 	}
 	if err := decode(r, &body); err != nil {
 		writeErr(w, 400, "请求体无效")

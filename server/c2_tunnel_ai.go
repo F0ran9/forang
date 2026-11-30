@@ -12,11 +12,11 @@ package server
 //   5) 结果汇报：穿透了哪些网段、发现了哪些服务
 
 import (
-	"os/exec"
 	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os/exec"
 	"strings"
 	"time"
 )
@@ -53,10 +53,10 @@ type C2TunnelAction struct {
 
 // TunnelAutoResult 一键穿透结果。
 type TunnelAutoResult struct {
-	Step    string `json:"step"`
-	Detail  string `json:"detail"`
-	Output  string `json:"output"`
-	OK      bool   `json:"ok"`
+	Step   string `json:"step"`
+	Detail string `json:"detail"`
+	Output string `json:"output"`
+	OK     bool   `json:"ok"`
 }
 
 // POST /api/tools/c2/tunnel/auto — AI 一键穿透。

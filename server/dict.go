@@ -113,8 +113,8 @@ func validDictKind(k string) bool {
 var (
 	// 路径只从两种可信上下文提取：完整 URL 的 path 部分 / HTTP 请求行的 path。
 	// 裸 /xxx 匹配会把 Content-Type 片段、base64 串、数字、字段名全误提进来。
-	reFullURL = regexp.MustCompile(`(?i)https?://[A-Za-z0-9.\-]+(?::\d+)?(/[A-Za-z0-9_\-./%]{1,120})?`)
-	reReqLine = regexp.MustCompile(`(?im)^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)[ 	]+(/[A-Za-z0-9_\-./%]{2,120})[ 	]+HTTP`)
+	reFullURL   = regexp.MustCompile(`(?i)https?://[A-Za-z0-9.\-]+(?::\d+)?(/[A-Za-z0-9_\-./%]{1,120})?`)
+	reReqLine   = regexp.MustCompile(`(?im)^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)[ 	]+(/[A-Za-z0-9_\-./%]{2,120})[ 	]+HTTP`)
 	reQueryUser = regexp.MustCompile(`[?&](?:username|user|uname|user_name|login|account|email|phone)=([A-Za-z0-9_.@\-]{2,32})`)
 	reQueryPass = regexp.MustCompile(`[?&](?:password|passwd|pwd|pass)=([^&\s"']{4,64})`)
 	reJSONUser  = regexp.MustCompile(`"(?:username|userName|user|login|account)"\s*:\s*"([A-Za-z0-9_.@\-]{2,32})"`)

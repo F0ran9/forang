@@ -213,9 +213,9 @@ func (s *Server) c2Sensitive(w http.ResponseWriter, r *http.Request) {
 func (s *Server) c2ScanDeploy(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		SessionID string `json:"session_id"`
-		URL       string `json:"url"`       // 工具下载 URL（fscan/nmap 等）
-		Args      string `json:"args"`      // 命令行参数
-		Action    string `json:"action"`    // deploy_run / run / stop
+		URL       string `json:"url"`    // 工具下载 URL（fscan/nmap 等）
+		Args      string `json:"args"`   // 命令行参数
+		Action    string `json:"action"` // deploy_run / run / stop
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.SessionID == "" {
 		writeErr(w, 400, "session_id 必填")

@@ -42,15 +42,15 @@ func (s *Server) ensureC2GraphTables() {
 
 // C2GraphNode 图节点。
 type C2GraphNode struct {
-	ID        int64           `json:"id"`
-	SessionID string          `json:"session_id"`
-	ParentID  *int64          `json:"parent_id"`
-	Type      string          `json:"node_type"`
-	Label     string          `json:"label"`
-	Detail    string          `json:"detail"`
-	Status    string          `json:"status"`
-	CreatedAt string          `json:"created_at"`
-	Children  []*C2GraphNode  `json:"children,omitempty"`
+	ID        int64          `json:"id"`
+	SessionID string         `json:"session_id"`
+	ParentID  *int64         `json:"parent_id"`
+	Type      string         `json:"node_type"`
+	Label     string         `json:"label"`
+	Detail    string         `json:"detail"`
+	Status    string         `json:"status"`
+	CreatedAt string         `json:"created_at"`
+	Children  []*C2GraphNode `json:"children,omitempty"`
 }
 
 // GET /api/tools/c2/graph?session_id= — 图数据（树结构 + 平铺边）。
@@ -193,7 +193,7 @@ const c2AISystemPrompt = `你是 C2 后渗透 AI 指挥官。根据当前攻击�
 func (s *Server) c2AIDrive(w http.ResponseWriter, r *http.Request) {
 	s.ensureC2GraphTables()
 	var b struct {
-		SessionID string `json:"session_id"`
+		SessionID   string `json:"session_id"`
 		Instruction string `json:"instruction"` // 自然语言指令
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.SessionID == "" || b.Instruction == "" {
@@ -226,12 +226,12 @@ func (s *Server) c2AIDrive(w http.ResponseWriter, r *http.Request) {
 	rootID := s.c2GetOrCreateRoot(b.SessionID)
 
 	type execResult struct {
-		NodeID  int64  `json:"node_id"`
-		Cmd     string `json:"cmd"`
-		Label   string `json:"label"`
-		Output  string `json:"output"`
-		Reason  string `json:"reason"`
-		OK      bool   `json:"ok"`
+		NodeID int64  `json:"node_id"`
+		Cmd    string `json:"cmd"`
+		Label  string `json:"label"`
+		Output string `json:"output"`
+		Reason string `json:"reason"`
+		OK     bool   `json:"ok"`
 	}
 	results := []execResult{}
 
@@ -308,8 +308,6 @@ func (s *Server) c2AIPlan(graphCtx, instruction string) (string, error) {
 	userPrompt := fmt.Sprintf("当前图上下文：\n%s\n\n用户指令：%s\n\n请规划要执行的命令：", graphCtx, instruction)
 	return streamCollectText(ctx, prov, c2AISystemPrompt, userPrompt)
 }
-
-
 
 // c2GetOrCreateRoot 获取或创建 beacon 根节点。
 func (s *Server) c2GetOrCreateRoot(sessionID string) int64 {

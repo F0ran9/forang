@@ -2,14 +2,14 @@ package server
 
 // pocsub.go â Nuclei POC è®¢éï¼ç§»æ¤èªå¨åµ poc-subscriptions.tsï¼MITï¼ï¼
 // è®¢éæº = ä¸ä¸ª zip URLï¼é»è®¤å®æ¹ nuclei-templates main åæ¯ï¼+ å¯éè®¤è¯å¤´ï¼
-// å®æ¶åæ­¥ï¼intervalHoursï¼0=ä»æå¨ï¼ï¼ææ¨¡æ¿ id å»é upsertãåªå¢ä¸å 
+// å®æ¶åæ­¥ï¼intervalHoursï¼0=ä»æå¨ï¼ï¼ææ¨¡æ¿ id å»é upsertãåªå¢ä¸å
 // ï¼é²è¢«å«æçæºæ¸ç©ºåºï¼ï¼æ¯æ¬¡åæ­¥ï¼å«å¤±è´¥ï¼çä¸æ¡åå²ã
 // VM è®¿é® GitHub å¯è½åéï¼é»è®¤ URL èµ°éååç¼å¯æ¹ã
 
 import (
 	"archive/zip"
-	"github.com/Autumn-27/artex/db"
 	"context"
+	"github.com/Autumn-27/artex/db"
 
 	"encoding/json"
 	"fmt"
@@ -17,25 +17,25 @@ import (
 	"log"
 	"net/http"
 	"regexp"
-	"strings"
 	"runtime/debug"
+	"strings"
 	"time"
 )
 
 const (
-	pocOfficialSourceID   = "official"
-	pocOfficialSourceURL  = "https://github.com/projectdiscovery/nuclei-templates/archive/refs/heads/main.zip"
-	pocMaxZipBytes        = 200 << 20
-	pocFetchTimeout       = 10 * time.Minute
-	pocHistoryLimit       = 5
+	pocOfficialSourceID  = "official"
+	pocOfficialSourceURL = "https://github.com/projectdiscovery/nuclei-templates/archive/refs/heads/main.zip"
+	pocMaxZipBytes       = 200 << 20
+	pocFetchTimeout      = 10 * time.Minute
+	pocHistoryLimit      = 5
 )
 
 type pocSource struct {
-	ID            string `json:"id"`
-	Name          string `json:"name"`
-	URL           string `json:"url"`
-	AuthHeader    string `json:"auth_header"` // å¯é "Header: value"
-	IntervalHours int    `json:"interval_hours"` // 0=ä»æå¨ï¼1-720
+	ID            string    `json:"id"`
+	Name          string    `json:"name"`
+	URL           string    `json:"url"`
+	AuthHeader    string    `json:"auth_header"`    // å¯é "Header: value"
+	IntervalHours int       `json:"interval_hours"` // 0=ä»æå¨ï¼1-720
 	LastSync      time.Time `json:"last_sync"`
 }
 
@@ -306,8 +306,8 @@ func (s *Server) pocSourcesGet(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) pocSourcesSet(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Sources []pocSource `json:"sources"`
-		EnsureOfficial bool `json:"ensure_official"` // ä¸é®åå»ºå®æ¹æº
+		Sources        []pocSource `json:"sources"`
+		EnsureOfficial bool        `json:"ensure_official"` // ä¸é®åå»ºå®æ¹æº
 	}
 	if err := decode(r, &body); err != nil {
 		writeErr(w, 400, "è¯·æ±ä½æ æ")

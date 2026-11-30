@@ -65,8 +65,8 @@ func (s *Server) pickTavilyKey() string {
 		s.refreshTavilyUsageLocked(usable)
 	}
 	type cand struct {
-		key  string
-		rem  float64
+		key string
+		rem float64
 	}
 	var cands []cand
 	for _, k := range usable {
@@ -118,11 +118,11 @@ func (s *Server) probeTavilyUsage(key string) *tavilyPoolUsage {
 	}
 	var raw struct {
 		Key struct {
-			Usage float64 `json:"usage"`
+			Usage float64  `json:"usage"`
 			Limit *float64 `json:"limit"`
 		} `json:"key"`
 		Account struct {
-			PlanUsage float64 `json:"plan_usage"`
+			PlanUsage float64  `json:"plan_usage"`
 			PlanLimit *float64 `json:"plan_limit"`
 		} `json:"account"`
 	}

@@ -13,8 +13,8 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
-	"time"
 	"strings"
+	"time"
 )
 
 // escalateDeploy 执行实际 payload 部署（由 Agent 的 auto_escalate 工具触发）。

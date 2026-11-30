@@ -40,10 +40,10 @@ var portScanMu sync.Mutex // 同一时刻只跑一个端口扫描（资源保护
 // POST /api/tools/portscan {targets, ports?, timeout_sec?} → {data:{job_id, hosts, ports}}
 func (s *Server) portScanStart(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		Targets    string `json:"targets"`
-		Ports      string `json:"ports"`
-		TimeoutSec int    `json:"timeout_sec"`
-		Concurrency int   `json:"concurrency"`
+		Targets     string `json:"targets"`
+		Ports       string `json:"ports"`
+		TimeoutSec  int    `json:"timeout_sec"`
+		Concurrency int    `json:"concurrency"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&b); err != nil {
 		writeErr(w, 400, "bad json: "+err.Error())
@@ -105,11 +105,11 @@ func (s *Server) runPortScan(jobID int64, hosts []string, ports []int, timeoutSe
 		Ports []int  `json:"ports"`
 	}
 	type findingsT struct {
-		Hosts    []hostResult `json:"hosts"`
-		Scanned  int          `json:"scanned"`
-		Total    int          `json:"total"`
-		OpenTotal int         `json:"open_total"`
-		DialErr  string       `json:"dial_error,omitempty"` // 出口不支持 TCP 拨号等致命错误
+		Hosts     []hostResult `json:"hosts"`
+		Scanned   int          `json:"scanned"`
+		Total     int          `json:"total"`
+		OpenTotal int          `json:"open_total"`
+		DialErr   string       `json:"dial_error,omitempty"` // 出口不支持 TCP 拨号等致命错误
 	}
 	f := findingsT{Hosts: []hostResult{}, Total: len(hosts), Scanned: 0}
 	save := func() {

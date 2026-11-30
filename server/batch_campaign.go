@@ -70,7 +70,10 @@ func (s *Server) batchCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 并发指纹识别
-	type fpResult struct{ idx int; fp string }
+	type fpResult struct {
+		idx int
+		fp  string
+	}
 	ch := make(chan fpResult, len(b.Targets))
 	sem := make(chan struct{}, 10)
 	targets := make([]BatchTarget, 0, len(b.Targets))
@@ -156,13 +159,13 @@ func (s *Server) batchList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer rows.Close()
 	type campaign struct {
-		ID        int64    `json:"id"`
-		Name      string   `json:"name"`
-		TaskIDs   []int64  `json:"task_ids"`
-		Total     int      `json:"total"`
-		Done      int      `json:"done"`
-		Findings  int      `json:"findings"`
-		CreatedAt string   `json:"created_at"`
+		ID        int64   `json:"id"`
+		Name      string  `json:"name"`
+		TaskIDs   []int64 `json:"task_ids"`
+		Total     int     `json:"total"`
+		Done      int     `json:"done"`
+		Findings  int     `json:"findings"`
+		CreatedAt string  `json:"created_at"`
 	}
 	out := []campaign{}
 	for rows.Next() {

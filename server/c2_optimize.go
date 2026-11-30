@@ -58,9 +58,9 @@ func c2ShouldAnalyze(output string) bool {
 // ---- 2) KB 检索缓存 ----
 
 var (
-	kbCacheMu   sync.RWMutex
-	kbCache     = map[string]kbCacheEntry{}
-	kbCacheTTL  = 5 * time.Minute
+	kbCacheMu  sync.RWMutex
+	kbCache    = map[string]kbCacheEntry{}
+	kbCacheTTL = 5 * time.Minute
 )
 
 type kbCacheEntry struct {
@@ -98,13 +98,13 @@ func (s *Server) c2KBSearchCached(query string) string {
 // ---- 3) AI 规划缓存 ----
 
 var (
-	planCacheMu sync.RWMutex
-	planCache   = map[string]planCacheEntry{}
+	planCacheMu  sync.RWMutex
+	planCache    = map[string]planCacheEntry{}
 	planCacheTTL = 2 * time.Minute
 )
 
 type planCacheEntry struct {
-	plan   string
+	plan    string
 	expires time.Time
 }
 
@@ -118,8 +118,8 @@ type C2Event struct {
 
 // SSE hub：每个连接一个 channel。
 var (
-	sseHubMu   sync.Mutex
-	sseHub     = map[chan C2Event]bool{}
+	sseHubMu sync.Mutex
+	sseHub   = map[chan C2Event]bool{}
 )
 
 // sseBroadcast 向所有 SSE 连接广播事件。
@@ -271,10 +271,10 @@ func (s *Server) c2TokenStats(w http.ResponseWriter, r *http.Request) {
 	planCacheMu.RUnlock()
 
 	writeJSON(w, 200, map[string]any{"data": map[string]any{
-		"ai_calls_total":    aiCalls,
-		"auto_findings":     findings,
-		"kb_cache_entries":  kbCached,
+		"ai_calls_total":     aiCalls,
+		"auto_findings":      findings,
+		"kb_cache_entries":   kbCached,
 		"plan_cache_entries": planCached,
-		"message":           fmt.Sprintf("预过滤+缓存已节省约 %d 次冗余 LLM 调用", aiCalls*3),
+		"message":            fmt.Sprintf("预过滤+缓存已节省约 %d 次冗余 LLM 调用", aiCalls*3),
 	}})
 }
