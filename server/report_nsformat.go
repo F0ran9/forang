@@ -23,6 +23,9 @@ func (s *Server) buildNSReport(t *Task, fs []*db.DBFinding) *Docx {
 	doc := NewDocx()
 
 	target := t.Description
+	// 报告资产列表用净化值：任务描述常被平台注入上传附件块（路径+worker 指引），
+	// 内部路径不应出现在交付报告里（线上反馈）。
+	targetAsset := cleanAssetDesc(target)
 	// 封面要素可配（设置页「报告封面」卡）：org=机构署名、密级、编号前缀。
 	org := "FORANG 自主渗透测试平台"
 	classification := "内部资料"
@@ -54,7 +57,7 @@ func (s *Server) buildNSReport(t *Task, fs []*db.DBFinding) *Docx {
 	// ===== 一. 目标信息 =====
 	doc.Heading(1, "1. 目标信息")
 	doc.Heading(2, "1.1 资产列表")
-	doc.Table([]string{"序号", "资产"}, [][]string{{"1", target}})
+	doc.Table([]string{"序号", "资产"}, [][]string{{"1", targetAsset}})
 	if t.Goal != "" {
 		doc.Heading(2, "1.2 测试范围与目标")
 		goalLines(doc, t.Goal)
@@ -433,5 +436,27 @@ func cleanCoverName(desc string) string {
 		desc = strings.ReplaceAll(desc, shell, "")
 	}
 	desc = strings.TrimSpace(desc)
+	return desc
+}
+
+// cleanAssetDesc 净化任务描述里的"平台内部注入块"（附件路径 + worker 使用指引）。
+func cleanAssetDesc(desc string) string {
+	if strings.Contains(desc, "上传文件") || strings.Contains(desc, "/opt/mixcx/") {
+		var kept []string
+		for _, line := range strings.Split(desc, "\n") {
+			t := strings.TrimSpace(line)
+			if t == "" {
+				continue
+			}
+			if strings.HasPrefix(t, "【上传文件") || strings.HasPrefix(t, "worker 可用") ||
+				strings.Contains(t, "/opt/mixcx/") || strings.HasPrefix(t, "- /opt") {
+				continue
+			}
+			kept = append(kept, t)
+		}
+		if len(kept) > 0 {
+			return strings.Join(kept, "；")
+		}
+	}
 	return desc
 }
