@@ -9,6 +9,23 @@
 <body>
 <div id="app">
 
+  <!-- ── Top menubar（NukeRat 风格） ─────────────────────────────────────── -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <span class="topbar-brand">🎯 FORANG</span>
+      <nav class="topbar-menu">
+        <button onclick="tbMenu('view')">View</button>
+        <button onclick="tbMenu('tabs')">Tabs</button>
+        <button onclick="tbMenu('help')">Help</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-clock" id="topbar-clock"></span>
+      <button class="topbar-icon" onclick="refreshAgents()" title="刷新会话">🔄</button>
+      <button class="topbar-icon" onclick="toggleTheme()" title="切换亮/暗">◐</button>
+    </div>
+  </header>
+
   <!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
   <aside id="sidebar">
     <div id="sidebar-header">
@@ -347,10 +364,11 @@
         </div>
         <div style="flex:1;overflow:auto">
           <table style="width:100%;border-collapse:collapse;font-size:12px">
-            <thead><tr style="position:sticky;top:0;background:var(--bg-2)">
-              <th style="text-align:left;padding:6px 12px">PID</th>
-              <th style="text-align:left;padding:6px 12px">名称 / 命令</th>
-              <th style="text-align:left;padding:6px 12px">内存</th>
+            <thead><tr style="position:sticky;top:0;background:var(--bg-2);border-bottom:2px solid var(--accent)">
+              <th style="text-align:left;padding:6px 12px;color:var(--accent);font-family:var(--mono);font-size:11px">NAME / PID</th>
+              <th style="text-align:left;padding:6px 12px;color:var(--accent);font-family:var(--mono);font-size:11px">USER</th>
+              <th style="text-align:left;padding:6px 12px;color:var(--accent);font-family:var(--mono);font-size:11px">CPU</th>
+              <th style="text-align:left;padding:6px 12px;color:var(--accent);font-family:var(--mono);font-size:11px">MEMORY</th>
               <th style="width:70px"></th></tr></thead>
             <tbody id="proc-tbody"><tr><td colspan="4" style="padding:16px;text-align:center;opacity:.55">选择 Agent 后点「刷新」获取进程列表</td></tr></tbody>
           </table>

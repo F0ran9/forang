@@ -903,6 +903,8 @@ func (s *Server) c2xProcList(w http.ResponseWriter, r *http.Request) {
 		Name string `json:"name"`
 		Mem  string `json:"mem"`
 		Cmd  string `json:"cmd,omitempty"`
+		User string `json:"user,omitempty"` // ps aux 第 1 列 / tasklist 无
+		CPU  string `json:"cpu,omitempty"`  // ps aux 第 3 列（%CPU）
 	}
 	procs := []proc{}
 	for _, ln := range strings.Split(out, "\n") {
@@ -923,7 +925,14 @@ func (s *Server) c2xProcList(w http.ResponseWriter, r *http.Request) {
 		if len(f) < 11 || f[1] == "PID" {
 			continue
 		}
-		procs = append(procs, proc{PID: f[1], Cmd: strings.Join(f[10:], " ")[:c2xMin(90, len(strings.Join(f[10:], " ")))], Mem: f[3]})
+		cmdJoin := strings.Join(f[10:], " ")
+		procs = append(procs, proc{
+			PID:  f[1],
+			Cmd:  cmdJoin[:c2xMin(90, len(cmdJoin))],
+			Mem:  f[3],
+			User: f[0],
+			CPU:  f[2],
+		})
 	}
 	s.c2GraphAction(id, "collect", "进程列表采集", fmt.Sprintf("%d 进程", len(procs)), true)
 	writeJSON(w, 200, map[string]any{"procs": procs, "is_win": isWin})

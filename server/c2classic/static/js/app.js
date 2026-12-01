@@ -4312,20 +4312,27 @@ async function _capi(path, opts) {
 async function procRefresh() {
   const aid = _agentOrToast(); if (!aid) return;
   const tbody = document.getElementById("proc-tbody");
-  tbody.innerHTML = '<tr><td colspan="4" style="padding:16px;text-align:center;opacity:.55">命令已下发，等待 Beacon 回传（约 3~10 秒）…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="5" style="padding:16px;text-align:center;opacity:.55">命令已下发，等待 Beacon 回传（约 3~10 秒）…</td></tr>';
   const d = await _capi(`/api/proc?agent_id=${encodeURIComponent(aid)}`);
   if (!d) return;
   if (!d.procs?.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="padding:16px;text-align:center;opacity:.55">无进程数据</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:16px;text-align:center;opacity:.55">无进程数据</td></tr>';
     return;
   }
-  tbody.innerHTML = d.procs.map(p => `
-    <tr style="border-top:1px solid var(--border)">
-      <td style="padding:4px 12px;font-family:var(--mono)">${esc(p.pid)}</td>
-      <td style="padding:4px 12px;font-family:var(--mono);max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.name || p.cmd || "")}">${esc(p.name || p.cmd || "")}</td>
+  tbody.innerHTML = d.procs.map(p => {
+    // NukeRat 风格：名称列含图标（用户态/系统态）与 PID 徽章
+    const name = esc(p.name || p.cmd || "");
+    const isSys = (p.user === "root" || p.user === "SYSTEM" || p.user === "LocalSystem");
+    const icon = isSys ? "🛡" : "👤";
+    return `
+    <tr style="border-top:1px solid var(--border)" class="proc-row">
+      <td style="padding:4px 12px;font-family:var(--mono)">${icon} ${name} <span style="opacity:.55;font-size:11px">${esc(p.pid)}</span></td>
+      <td style="padding:4px 12px;font-family:var(--mono);opacity:.8">${esc(p.user || "-")}</td>
+      <td style="padding:4px 12px;font-family:var(--mono);opacity:.8">${esc(p.cpu || "-")}</td>
       <td style="padding:4px 12px;opacity:.7;font-family:var(--mono)">${esc(p.mem || "")}</td>
       <td><button class="btn-sm btn-danger" onclick="procKill('${esc(p.pid)}')">Kill</button></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 }
 
 async function procKill(pid) {
@@ -4603,3 +4610,76 @@ reportSearch = function(q) {
   const sc = document.getElementById('report-search-count');
   if (sc) sc.textContent = q ? String(n) : '';
 };
+
+
+// ───────────────── Top menubar（NukeRat 风格） ─────────────────
+function _tbTick() {
+  const el = document.getElementById("topbar-clock");
+  if (!el) return;
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  el.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+setInterval(_tbTick, 1000); _tbTick();
+
+// View/Tabs/Help：简单下拉（就地实现，避免引依赖）
+function tbMenu(kind) {
+  const items = {
+    view: [
+      ["🔄 刷新会话", () => refreshAgents()],
+      ["🧹 清空终端历史", () => clearHistory()],
+      ["📊 打开链路图", () => switchTab("graph")],
+    ],
+    tabs: [
+      ["⌨ 终端", () => switchTab("terminal")],
+      ["📋 进程", () => switchTab("proc")],
+      ["📁 文件", () => switchTab("files")],
+      ["🖥 系统信息", () => switchTab("sysinfo")],
+    ],
+    help: [
+      ["📖 命令速查", () => toast("终端输入 help 查看命令列表", "info")],
+      ["ℹ️ 关于 FORANG Strike", () => toast("FORANG Strike · goc2 通道 · Classic Console", "info")],
+    ],
+  }[kind];
+  // 极简实现：顺序 toast 提示可用项并执行第一个？不行——
+  // 用一个临时下拉层：
+  _tbDropdown(items);
+}
+function _tbDropdown(items) {
+  document.getElementById("_tb-drop")?.remove();
+  const div = document.createElement("div");
+  div.id = "_tb-drop";
+  div.style.cssText = "position:fixed;top:36px;left:50%;transform:translateX(-50%);background:var(--bg-2);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-lg);z-index:10000;min-width:180px;overflow:hidden";
+  for (const [label, fn] of items) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "display:block;width:100%;text-align:left;padding:8px 14px;background:none;border:0;color:var(--text-1);font-size:12px;cursor:pointer;font-family:var(--font)";
+    b.onmouseenter = () => b.style.background = "var(--bg-hover)";
+    b.onmouseleave = () => b.style.background = "none";
+    b.onclick = () => { fn(); div.remove(); };
+    div.appendChild(b);
+  }
+  document.body.appendChild(div);
+  const close = e => { if (!div.contains(e.target)) { div.remove(); document.removeEventListener("mousedown", close); } };
+  setTimeout(() => document.addEventListener("mousedown", close), 0);
+}
+function switchTab(name) {
+  const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+  if (btn) btn.click();
+}
+
+// 主题切换（暗色作战风 ↔ 亮色），持久化到 localStorage
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.getAttribute("data-theme");
+  const next = cur === "light" ? "dark" : "light";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem("c2.theme", next); } catch (e) {}
+  toast(next === "dark" ? "暗色作战主题" : "亮色主题", "info");
+}
+(function _initTheme() {
+  try {
+    const saved = localStorage.getItem("c2.theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+})();
