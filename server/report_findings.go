@@ -538,7 +538,10 @@ func writeSummaryDocx(doc *Docx, p summaryParts) {
 		doc.FieldLine("核心结论", p.Core)
 	}
 	for _, b := range p.Body {
-		doc.Paragraph("· " + b)
+		// 2026-12-02：单条要点超过 100 字时按句切开分点（原样直灌 = 一整块）。
+		for _, seg := range splitLongBullet(b) {
+			doc.Paragraph("· " + seg)
+		}
 	}
 	if len(p.Chain) > 0 {
 		doc.Heading(4, "攻击链")
@@ -644,4 +647,23 @@ func (s *Server) evidenceFile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", ct)
 	w.Header().Set("Cache-Control", "private, max-age=86400")
 	_, _ = w.Write(data)
+}
+
+// splitLongBullet 把过长的要点按句子切开，单条超 100 字才动，短句原样返回。
+func splitLongBullet(text string) []string {
+	text = strings.TrimSpace(text)
+	if len([]rune(text)) <= 100 {
+		return []string{text}
+	}
+	var out []string
+	for _, seg := range splitSentences(text) {
+		seg = strings.TrimSpace(seg)
+		if seg != "" {
+			out = append(out, seg)
+		}
+	}
+	if len(out) == 0 {
+		return []string{text}
+	}
+	return out
 }

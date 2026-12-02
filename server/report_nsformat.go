@@ -39,7 +39,7 @@ func (s *Server) buildNSReport(t *Task, fs []*db.DBFinding) *Docx {
 	if v, ok, _ := s.m.pg.GetSetting("report.cover_prefix"); ok && strings.TrimSpace(v) != "" {
 		prefix = strings.TrimSpace(v)
 	}
-	sysName := cleanCoverName(target)
+	sysName := cleanCoverName(cleanAssetDesc(target))
 	if sysName == "" {
 		sysName = "目标系统"
 	}
@@ -329,7 +329,10 @@ func (s *Server) buildNSVulnSection(doc *Docx, idx int, f *db.DBFinding) {
 	}
 	writeSummaryDocx(doc, parseSummary(desc))
 	if cvssLine != "" {
-		doc.FieldLine("定级依据：", cvssLine)
+		doc.FieldLine("定级依据：", cvssScorePart(cvssLine))
+		for _, line := range bulletizeReason(cvssReasonPart(cvssLine)) {
+			doc.Paragraph("· " + line)
+		}
 	}
 
 	// 相关 URL（流量绑定快照去重）
@@ -459,4 +462,55 @@ func cleanAssetDesc(desc string) string {
 		}
 	}
 	return desc
+}
+
+// cvssScorePart 取「CVSS 5.3（向量）」这一段。
+func cvssScorePart(s string) string {
+	cut := len(s)
+	for _, sep := range []string{"。评审结论", "评审结论", "。", "；"} {
+		if i := strings.Index(s, sep); i > 0 && i < cut {
+			cut = i
+		}
+	}
+	return strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(s[:cut]), "。"))
+}
+
+// cvssReasonPart 取评审结论正文部分。
+func cvssReasonPart(s string) string {
+	for _, sep := range []string{"评审结论:", "评审结论：", "评审结论"} {
+		if i := strings.Index(s, sep); i >= 0 {
+			return strings.TrimSpace(s[i+len(sep):])
+		}
+	}
+	return ""
+}
+
+// bulletizeReason 把评审理由拆成分点（圈码/序号 → 句子 → 长句二次切分）。
+func bulletizeReason(reason string) []string {
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return nil
+	}
+	segs := splitCircled(reason)
+	if len(segs) < 2 {
+		segs = splitSentences(reason)
+	}
+	var out []string
+	for _, seg := range segs {
+		seg = strings.TrimSpace(strings.Trim(seg, "。；;，,"))
+		if seg == "" {
+			continue
+		}
+		if len([]rune(seg)) > 70 {
+			for _, sub := range splitSentences(seg) {
+				sub = strings.TrimSpace(strings.Trim(sub, "。；;，,"))
+				if sub != "" {
+					out = append(out, sub)
+				}
+			}
+			continue
+		}
+		out = append(out, seg)
+	}
+	return out
 }

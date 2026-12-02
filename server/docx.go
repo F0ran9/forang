@@ -10,6 +10,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
 	"os"
 	"strings"
@@ -161,9 +163,10 @@ func (d *Docx) VulnHeading(numIdx int, sev, title string) *Docx {
 	return d
 }
 
-// Paragraph 添加正文段落（支持 **加粗** 内联标记；两端对齐 1.3 倍行距）。
+// Paragraph 添加正文段落（支持 **加粗** 内联标记；两端对齐 1.42 倍行距 + 6pt 段后）。
+// 2026-12-02：原 1.3 倍且段后为 0，连续多段读起来像一块；补段后间距后层次清晰。
 func (d *Docx) Paragraph(text string) *Docx {
-	d.body.WriteString(`<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:line="312" w:lineRule="auto"/></w:pPr>`)
+	d.body.WriteString(`<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:after="120" w:line="340" w:lineRule="auto"/></w:pPr>`)
 	d.body.WriteString(runsFromMarkdown(text))
 	d.body.WriteString(`</w:p>`)
 	return d
@@ -181,7 +184,7 @@ func (d *Docx) GoalLine(text string) *Docx {
 			indent = `<w:ind w:left="360"/>`
 		}
 	}
-	d.body.WriteString(`<w:p><w:pPr><w:spacing w:line="312" w:lineRule="auto"/>` + indent + `</w:pPr>`)
+	d.body.WriteString(`<w:p><w:pPr><w:spacing w:after="80" w:line="340" w:lineRule="auto"/>` + indent + `</w:pPr>`)
 	d.body.WriteString(runsFromMarkdown(text))
 	d.body.WriteString(`</w:p>`)
 	return d
@@ -198,7 +201,9 @@ func (d *Docx) FieldLine(label, text string) *Docx {
 	return d
 }
 
-// CodeBlock 报文/代码框：单元格表格，灰底细边框，Consolas 8.5pt。
+// CodeBlock 报文/代码框：单元格表格，灰底细边框，Consolas 9.5pt、1.2 倍行距。
+// 2026-12-02 线上反馈「一大堆字堆在一起」：原 8.5pt + 单倍行距 + 零段距，
+// 300~500 字的证据块糊成一屏。字号与行距上调、单元格内边距加大后明显可读。
 func (d *Docx) CodeBlock(text string) *Docx {
 	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
 	if len(lines) == 0 {
@@ -211,15 +216,15 @@ func (d *Docx) CodeBlock(text string) *Docx {
 	for _, edge := range []string{"top", "left", "bottom", "right"} {
 		d.body.WriteString(fmt.Sprintf(`<w:%s w:val="single" w:sz="4" w:color="%s"/>`, edge, docxCodeBorder))
 	}
-	d.body.WriteString(`</w:tblBorders><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="9062"/></w:tblGrid>`)
+	d.body.WriteString(`</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="140" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="9062"/></w:tblGrid>`)
 	d.body.WriteString(fmt.Sprintf(`<w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:fill="%s"/></w:tcPr>`, docxCodeBg))
 	for _, ln := range lines {
 		if ln == "" {
 			ln = " "
 		}
 		d.body.WriteString(fmt.Sprintf(
-			`<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="宋体"/><w:sz w:val="17"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="宋体"/><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>`,
-			xmlEscape(ln)))
+			`<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="288" w:lineRule="auto"/><w:wordWrap w:val="0"/><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="宋体"/><w:sz w:val="19"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="宋体"/><w:sz w:val="19"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>`,
+			xmlEscape(wrapLongLine(ln, 110))))
 	}
 	d.body.WriteString(`</w:tc></w:tr></w:tbl><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>`)
 	return d
@@ -302,6 +307,11 @@ func (d *Docx) Image(path string, caption string) *Docx {
 	if err != nil || len(b) < 100 {
 		return d
 	}
+	// 超长整页截图（高>2.2×宽）裁为顶部区域：整页兜底页动辄上万 px 高，
+	// 等比缩后成细长条（2026-11-21 用户实测 94×734px）。报告需要的是
+	// "页面顶部+标注区域"，不是全页。裁剪用 stdlib image/png 重编码。
+	b = cropTallPng(b)
+
 	idx := len(d.images) + 1
 	img := docxImage{
 		rID:   fmt.Sprintf("rIdImg%d", idx),
@@ -310,16 +320,20 @@ func (d *Docx) Image(path string, caption string) *Docx {
 	}
 	d.images = append(d.images, img)
 
-	wEMU, hEMU := int64(5250000), int64(2953125)
+	// 版心约 15.6cm × 24.5cm（A4 - 2.5cm 边距）。整页网页截图（full_page）高
+	// 可达上万 px，按原尺寸嵌入会被拉成好几页长条（2026-11-21 用户实测）。
+	// 规则：宽 ≤ 版心宽；高 ≤ 版心高的 0.9（留图注空间），超出等比缩。
+	const maxWEMU, maxHEMU = int64(5250000), int64(7000000)
+	wEMU, hEMU := maxWEMU, int64(2953125)
 	if pw, ph := pngSize(b); pw > 0 && ph > 0 {
 		wEMU, hEMU = int64(pw)*9525, int64(ph)*9525 // px → EMU (96dpi)
-		if wEMU > 5250000 {
-			hEMU = hEMU * 5250000 / wEMU
-			wEMU = 5250000
+		if wEMU > maxWEMU {
+			hEMU = hEMU * maxWEMU / wEMU
+			wEMU = maxWEMU
 		}
-		if hEMU > 7800000 {
-			wEMU = wEMU * 7800000 / hEMU
-			hEMU = 7800000
+		if hEMU > maxHEMU {
+			wEMU = wEMU * maxHEMU / hEMU
+			hEMU = maxHEMU
 		}
 	}
 	d.body.WriteString(fmt.Sprintf(
@@ -422,7 +436,7 @@ func (d *Docx) Build() ([]byte, error) {
 	hdr := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="%s"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9062"/></w:tabs></w:pPr>
-    <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="%s"/><w:rFonts w:eastAsia="宋体"/></w:rPr><w:t xml:space="preserve">FORANG 渗透测试报告</w:t></w:r>
+    <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="%s"/><w:rFonts w:eastAsia="宋体"/></w:rPr><w:t xml:space="preserve">MIXCX 安全自查报告</w:t></w:r>
     <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="%s"/><w:rFonts w:eastAsia="宋体"/></w:rPr><w:tab/><w:t xml:space="preserve">%s</w:t></w:r>
   </w:p>
 </w:hdr>`, docxBrandColor, docxGrayColor, docxGrayColor, xmlEscape(hdrRight))
@@ -523,4 +537,63 @@ func writeZipBytes(zw *zip.Writer, name string, data []byte) error {
 	}
 	_, err = w.Write(data)
 	return err
+}
+
+// wrapLongLine 超长行（如整段 JSON 响应、长 URL）按宽度硬折，
+// 避免 Word 中无空格长串撑破表格。CJK 每字宽 2、ASCII 宽 1。
+func wrapLongLine(ln string, width int) string {
+	if width <= 0 {
+		width = 110
+	}
+	runes := []rune(ln)
+	var out []rune
+	w := 0
+	for _, r := range runes {
+		rw := 1
+		if r > 0x2E80 {
+			rw = 2
+		}
+		if w+rw > width {
+			out = append(out, '\n')
+			w = 0
+		}
+		out = append(out, r)
+		w += rw
+	}
+	return string(out)
+}
+
+// cropTallPng 超长截图裁剪为 16:10 横片（与 repeater 留证截图同观感）：
+// 高 > 1.7×宽 时，以图片垂直中部为锚裁 1.6×宽 高度——标注点通常在
+// 页面中部（登录表单等），中部锚定比顶部锚定更常命中标注区域。
+// 返回重编码 PNG；失败原样返回（嵌入不因裁剪失败中断）。
+func cropTallPng(b []byte) []byte {
+	cfg, err := png.DecodeConfig(bytes.NewReader(b))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+		return b
+	}
+	if cfg.Height <= cfg.Width*17/10 {
+		return b // 已接近横屏比例
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		return b
+	}
+	cropH := cfg.Width * 10 / 16 // 16:10 → 高 = 宽 × 10/16（横屏）
+	if cropH > cfg.Height {
+		cropH = cfg.Height
+	}
+	top := (cfg.Height - cropH) / 2 // 居中锚定
+	rect := image.Rect(0, top, cfg.Width, top+cropH)
+	sub, ok := img.(interface {
+		SubImage(r image.Rectangle) image.Image
+	})
+	if !ok {
+		return b
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, sub.SubImage(rect)); err != nil {
+		return b
+	}
+	return buf.Bytes()
 }
