@@ -12,7 +12,7 @@ export type ResolvedThemeMode = "light" | "dark";
 
 export const THEME_PRESET_OPTIONS = [
   {
-    label: "Default",
+    label: "默认（黑白灰）",
     value: "default",
     primary: {
       light: "oklch(0.205 0 0)",
@@ -20,7 +20,15 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
-    label: "Brutalist",
+    label: "天青蓝（推荐）",
+    value: "mixc-azure",
+    primary: {
+      light: "oklch(0.52 0.13 230)",
+      dark: "oklch(0.72 0.12 225)",
+    },
+  },
+  {
+    label: "粗犷主义",
     value: "brutalist",
     primary: {
       light: "oklch(0.6489 0.237 26.9728)",
@@ -28,7 +36,7 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
-    label: "Soft Pop",
+    label: "柔和明快",
     value: "soft-pop",
     primary: {
       light: "oklch(0.5106 0.2301 276.9656)",
@@ -36,7 +44,7 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
-    label: "Tangerine",
+    label: "橙意满满",
     value: "tangerine",
     primary: {
       light: "oklch(0.64 0.17 36.44)",
